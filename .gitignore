@@ -30,6 +30,8 @@
 *.exe
 *.out
 *.app
+main
+tracker
 
 # --- Common Build & IDE Folders (Recommended) ---
 build/
