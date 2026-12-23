@@ -18,8 +18,11 @@ private:
     int nextid = 1;
     vector<Expense> exp;
     map<string, double> mpp = {{"Food", 0.0}, {"Studies", 0.0}, {"Clothes", 0.0}, {"Daily", 0.0}};
-    // need to initialise it to make sure each category has initial amount zero;
+    // need to initialise it to make sure each category has initial amount zero
+    double spent = 0;
+
 public:
+    double budget;
     void addExpense()
     {              // since this is a list of structure expenses then we need to create an object e for one element in the list
         Expense e; // since exp and nextid have been declared as private variables we dont need to pass them as parameters
@@ -37,6 +40,7 @@ public:
         getline(cin, e.description);
         exp.push_back(e);
         mpp[e.category] += e.amount;
+        spent += e.amount;
     }
     void viewExpense()
     {
@@ -82,6 +86,25 @@ public:
         cout << "\n";
         cout << "Grand Total: ₹" << sum << "\n";
     }
+    void setCheck()
+    {
+        char ch;
+        cout << "\nCurrent Budget: " << budget << "\n";
+        cout << "Total spent: " << spent << "\n";
+        if (spent > budget)
+            cout << "[WARNING] You are over budget by " << (spent - budget) << "!!\n";
+        else
+            cout << "Remaining: " << (budget - spent) << "\n";
+        cout << "Do you want to update budget? Enter (Y/N)\n";
+        cin >> ch;
+        if (ch == 121 || ch == 89)
+        {
+            cout << "Enter new budget: ";
+            cin >> budget;
+        }
+        else
+            return;
+    }
 };
 int main()
 {
@@ -90,6 +113,8 @@ int main()
     cout << "Number of items is:" << tracker.Size() << "\n"; // exp.size wont work as exp is private and main cant see it
     // so we need to declare a public function which can calculate the size of exp
     int i = 1;
+    cout << "SET MONTHLY BUDGET: ";
+    cin >> tracker.budget;
     while (i)
     {
         for (int i = 1; i <= 39; i++)
@@ -123,6 +148,7 @@ int main()
             break;
 
         case 4:
+            tracker.setCheck();
             break;
 
         default:
