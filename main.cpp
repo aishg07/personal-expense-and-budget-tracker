@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 #include <iomanip> //for neat table(NEW!!!!!!!)
+#include <map>
 using namespace std;
 class Expensetracker
 {
@@ -16,12 +17,13 @@ private:
     };
     int nextid = 1;
     vector<Expense> exp;
-
+    map<string, double> mpp = {{"Food", 0.0}, {"Studies", 0.0}, {"Clothes", 0.0}, {"Daily", 0.0}};
+    // need to initialise it to make sure each category has initial amount zero;
 public:
     void addExpense()
     {              // since this is a list of structure expenses then we need to create an object e for one element in the list
         Expense e; // since exp and nextid have been declared as private variables we dont need to pass them as parameters
-        // basically they are acting as global variables here
+        // basically they are acting as global variables here inside the class
         e.id = nextid;
         nextid++;
         cout << "Date: ";
@@ -34,19 +36,20 @@ public:
         cout << "Description: ";
         getline(cin, e.description);
         exp.push_back(e);
+        mpp[e.category] += e.amount;
     }
     void viewExpense()
     {
-        cout << fixed << setprecision(2);                                                                                  // to make sure double prints upto 2 decimal spaces(NEW!!!!!!!)[from iomanip]
-        cout << left;                                                                                                      // align text to the left[from iomanip]
-        cout << setw(4) << "ID" << setw(12) << "Date" << setw(10) << "Category" << setw(9) << "Amount" << "Description\n"; /*basically setting
+        cout << fixed << setprecision(2);                                                                                   // to make sure double prints upto 2 decimal spaces(NEW!!!!!!!)[from iomanip]
+        cout << left;                                                                                                       // align text to the left[from iomanip]
+        cout << setw(4) << "ID" << setw(12) << "Date" << setw(10) << "Category" << setw(10) << "Amount" << "Description\n"; /*basically setting
                            how much space i need for each column*/
         for (int i = 0; i < 56; i++)
             cout << "-";
         cout << "\n";
         for (int i = 0; i < exp.size(); i++)
         {
-            cout << setw(4) << exp[i].id << setw(12) << exp[i].date << setw(10) << exp[i].category << "₹" << setw(8) << exp[i].amount << exp[i].description << "\n";
+            cout << setw(4) << exp[i].id << setw(12) << exp[i].date << setw(10) << exp[i].category << "₹" << setw(9) << exp[i].amount << exp[i].description << "\n";
             // rupee symbol needs to be before setw(8) cuz if it is after it takes 9 spaces for itself only
         }
         for (int i = 0; i < 56; i++)
@@ -56,6 +59,28 @@ public:
     int Size()
     {
         return exp.size();
+    }
+    void categorySummary() // to print the map
+    {
+        double sum = 0;
+        cout << "------ Category Summary ------\n";
+        cout << fixed << setprecision(2);
+        cout << left;
+        // we were iterating thru exp which caused repetitions
+        // instead now we iterate thru the map
+        for (const auto &it : mpp) // const is so that we dont actually change any values of mpp
+        //& is so that everytime a copy of key value pair is not made(will work but it wastes space)
+        {
+            if (it.second != 0)
+                cout << setw(13) << it.first << "₹" << setw(13) << it.second << "\n";
+            else
+                cout << setw(13) << it.first << setw(13) << "Not spent!!" << "\n";
+            sum += it.second;
+        }
+        for (int i = 0; i < 30; i++)
+            cout << "-";
+        cout << "\n";
+        cout << "Grand Total: ₹" << sum << "\n";
     }
 };
 int main()
@@ -94,6 +119,7 @@ int main()
             tracker.viewExpense();
             break;
         case 3:
+            tracker.categorySummary();
             break;
 
         case 4:
